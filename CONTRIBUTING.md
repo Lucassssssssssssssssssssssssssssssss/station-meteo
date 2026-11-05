@@ -1,3 +1,5 @@
+*Read this in other languages: [Français 🇫🇷](CONTRIBUTING.fr.md)*
+
 # Contribution Guidelines & Conventions - Weather Station
 
 This document outlines the coding standards, repository workflow, and development rules to follow before pushing code or opening a Pull Request.
@@ -47,7 +49,7 @@ This project is managed as a monorepo using **Turborepo** and **pnpm workspaces*
 
 `nextjs`, `expo`, `db`, `validation`, `ui`, `deps`, `ci`
 
-#### Examples:
+#### Examples :
 
 - `feat(expo): add live weather data widget to home screen`
 - `fix(db): correct timestamp column type in telemetry table`
