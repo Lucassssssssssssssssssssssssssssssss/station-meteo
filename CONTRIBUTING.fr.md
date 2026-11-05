@@ -1,0 +1,108 @@
+# Guide de contribution & Conventions - Station Météo
+
+*Lire ce document dans d'autres langues : [English 🇬🇧](CONTRIBUTING.md)*
+
+Ce document définit les règles de développement, la structure du monorepo, les normes de code et le workflow Git à respecter avant de pousser du code ou d'ouvrir une Pull Request.
+
+---
+
+## Architecture & Structure du Monorepo
+
+Le projet est géré sous forme de monorepo avec **Turborepo** et **pnpm workspaces** :
+
+```text
+├── apps/
+│   ├── nextjs/          # Application web Next.js App Router (Fullstack & Route Handlers API)
+│   └── expo/            # Application mobile React Native propulsée par Expo & Expo Router
+└── packages/
+    ├── db/              # Schéma Drizzle ORM partagé, migrations et client PostgreSQL
+    ├── validation/      # Schémas Zod partagés pour les routes API et la validation de formulaires
+    └── ui/              # Composants UI partagés stylisés avec NativeWind
+```
+
+---
+
+## Workflow des branches
+
+- `main`: Branche de production (protégée, commits directs interdits)
+- `dev`: Branche principale d'intégration
+- Les branches secondaires (feature/fix) doivent impérativement être créées depuis `dev` selon la nomenclature :
+  - `feature/nom-de-la-fonctionnalite`
+  - `fix/description-du-bug`
+  - `refactor/nom-du-refactoring`
+
+---
+
+## Conventions de commit
+
+`<type>(<scope>): <courte description en anglais>`
+
+### Types autorisés :
+- `feat`: Nouvelle fonctionnalité
+- `fix`: Correction d'un bug
+- `refactor`: Modification du code sans changement de comportement ni ajout de fonctionnalité
+- `style`: Mise en forme, espaces, points-virgules manquants (aucun changement logique)
+- `docs`: Modifications de la documentation (README, CONTRIBUTING, etc.)
+- `chore`: Tâches de maintenance, mises à jour de dépendances, configuration CI/CD
+
+### Scopes courants :
+
+`nextjs`, `expo`, `db`, `validation`, `ui`, `deps`, `ci`
+
+#### Exemples :
+
+- `feat(expo): add live weather data widget to home screen`
+- `fix(db): correct timestamp column type in telemetry table`
+- `refactor(nextjs): convert telemetry endpoint to Zod validation`
+
+---
+
+## Normes de code & Bonnes pratiques
+
+- Le typage strict est obligatoire dans l'ensemble des espaces de travail (`apps/` et `packages/`). L'utilisation de `any` est interdite.
+- Exécutez les outils de vérification avant chaque push :
+```powershell
+pnpm lint
+pnpm check-types
+```
+
+---
+
+## Base de données & Drizzle ORM (`packages/db`)
+
+- Ne modifiez jamais le schéma PostgreSQL directement en base. Mettez toujours à jour les fichiers de schéma Drizzle situés dans `packages/db/schema`.
+- Générez et vérifiez les fichiers de migration avant d'ouvrir une PR :
+```powershell
+pnpm db:generate
+```
+
+---
+
+## Validation des données (`packages/validation`)
+
+Le corps des requêtes (body), les paramètres d'URL et les formulaires doivent être validés à l'aide des schémas Zod définis dans `packages/validation` afin de garantir la cohérence entre le Web, le Mobile et l'API.
+
+---
+
+## Styling & UI (`packages/ui`, `apps/nextjs`, `apps/expo`)
+
+- Utilisez les classes utilitaires **Tailwind CSS / NativeWind** pour la mise en page et le style.
+- Les composants visuels réutilisables à la fois sur Web et Mobile doivent résider dans `packages/ui`.
+
+---
+
+## Installation locale & Processus de Pull Request (PR)
+
+1. Installer les dépendances :
+    ```powershell
+    pnpm install
+    ```
+2. Lancer les serveurs de développement locaux :
+    ```powershell
+    pnpm dev
+    ```
+3. Avant d'ouvrir une PR :
+      - Assurez-vous que toutes les vérifications de types et de linting passent sans erreur
+      - Ciblez la branche `dev` pour vos PRs de type feature ou fix
+      - Donnez un titre clair et explicite (par exemple : `feat(api): implement sensor telemetry ingestion route`)
+      - Exigez au moins **1 approbation (review)** avant la fusion dans `dev` ou `main`
