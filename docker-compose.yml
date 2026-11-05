@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: station_meteo_db
+    restart: always
+    environment:
+      POSTGRES_USER: meteo_user
+      POSTGRES_PASSWORD: meteo_password
+      POSTGRES_DB: station_meteo
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
