@@ -71,7 +71,7 @@ pnpm check-types
 ## Base de données & Drizzle ORM (`packages/db`)
 
 - Ne modifiez jamais le schéma PostgreSQL directement en base. Mettez toujours à jour les fichiers de schéma Drizzle situés dans `packages/db/schema`.
-- Generate and verify migration files before opening a PR :
+- Générez et vérifiez les fichiers de migration avant d'ouvrir une PR :
 ```powershell
 pnpm db:generate
 ```
