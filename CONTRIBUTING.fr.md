@@ -1,6 +1,6 @@
-*Lire ce document dans d'autres langues : [English 🇬🇧](CONTRIBUTING.md)*
-
 # Guide de contribution & Conventions - Station Météo
+
+*Lire ce document dans d'autres langues : [English 🇬🇧](CONTRIBUTING.md)*
 
 Ce document définit les règles de développement, la structure du monorepo, les normes de code et le workflow Git à respecter avant de pousser du code ou d'ouvrir une Pull Request.
 
@@ -93,16 +93,16 @@ Le corps des requêtes (body), les paramètres d'URL et les formulaires doivent 
 
 ## Installation locale & Processus de Pull Request (PR)
 
-**1. Installer les dépendances :**
-```powershell
-pnpm install
-```
-**2. Lancer les serveurs de développement locaux :**
-```powershell
-pnpm dev
-```
-**3. Avant d'ouvrir une PR :**
-  - Assurez-vous que toutes les vérifications de types et de linting passent sans erreur
-  - Ciblez la branche `dev` pour vos PRs de type feature ou fix
-  - Donnez un titre clair et explicite (par exemple : `feat(api): implement sensor telemetry ingestion route`)
-  - Exigez au moins **1 approbation (review)** avant la fusion dans `dev` ou `main`
+1. Installer les dépendances :
+    ```powershell
+    pnpm install
+    ```
+2. Lancer les serveurs de développement locaux :
+    ```powershell
+    pnpm dev
+    ```
+3. Avant d'ouvrir une PR :
+      - Assurez-vous que toutes les vérifications de types et de linting passent sans erreur
+      - Ciblez la branche `dev` pour vos PRs de type feature ou fix
+      - Donnez un titre clair et explicite (par exemple : `feat(api): implement sensor telemetry ingestion route`)
+      - Exigez au moins **1 approbation (review)** avant la fusion dans `dev` ou `main`
