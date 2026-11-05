@@ -102,7 +102,7 @@ All request bodies, query params, and form inputs must be validated using Zod sc
     pnpm dev
     ```
 3. Before opening a PR :
-  - Ensure all type checks and linting rules pass
-  - Target the `dev` **branch** for `feature/fix` PRs
-  - Provide a clear, descriptive title (e.g., `feat(api): implement sensor telemetry ingestion route`)
-  - Require at least **1 code review approval** prior to merging into `dev` or `main`
+      - Ensure all type checks and linting rules pass
+      - Target the `dev` **branch** for `feature/fix` PRs
+      - Provide a clear, descriptive title (e.g., `feat(api): implement sensor telemetry ingestion route`)
+      - Require at least **1 code review approval** prior to merging into `dev` or `main`
