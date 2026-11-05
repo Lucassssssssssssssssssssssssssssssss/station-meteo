@@ -1,6 +1,6 @@
-*Read this in other languages: [Français 🇫🇷](CONTRIBUTING.fr.md)*
-
 # Contribution Guidelines & Conventions - Weather Station
+
+*Read this in other languages: [Français 🇫🇷](CONTRIBUTING.fr.md)*
 
 This document outlines the coding standards, repository workflow, and development rules to follow before pushing code or opening a Pull Request.
 
@@ -93,15 +93,15 @@ All request bodies, query params, and form inputs must be validated using Zod sc
 
 ## Local Setup & Pull Request (PR) Process
 
-**1. Install dependencies :**
-```powershell
-pnpm install
-```
-**2. Run local development servers :**
-```powershell
-pnpm dev
-```
-**3. Before opening a PR :**
+1. Install dependencies :
+    ```powershell
+    pnpm install
+    ```
+2. Run local development servers :
+    ```powershell
+    pnpm dev
+    ```
+3. Before opening a PR :
   - Ensure all type checks and linting rules pass
   - Target the `dev` **branch** for `feature/fix` PRs
   - Provide a clear, descriptive title (e.g., `feat(api): implement sensor telemetry ingestion route`)
