@@ -2,7 +2,11 @@
 
 *Lire ce document dans d'autres langues : [English 🇬🇧](README.md)*
 
-Développé dans le cadre d'un projet de 3ème année de BUT Informatique à Nevers.
+Développé par des étudiants en 3ème année de BUT Informatique à Nevers :
+- **Emmanuel LAROSE** - [@MIWOUB](https://github.com/MIWOUB)
+- **Thomas GONZALEZ** - [@10emeDEV](https://github.com/10emeDEV)
+- **Romain LECROT-GAULIER** - [@healthyromain](https://github.com/healthyromain)
+- **Lucas MIDIERE** - [@Lucassssssssssssssssssssssssssssssss](https://github.com/Lucassssssssssssssssssssssssssssssss)
 
 ---
 
