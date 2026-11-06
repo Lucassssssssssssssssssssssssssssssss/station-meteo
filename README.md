@@ -2,7 +2,11 @@
 
 *Read this in other languages: [Français 🇫🇷](README.fr.md)*
 
-Developed as part of a 3rd-year BUT Computer Science project at Nevers.
+Developed by 3rd-year BUT Computer Science students at Nevers :
+- **Emmanuel LAROSE** - [@MIWOUB](https://github.com/MIWOUB)
+- **Thomas GONZALEZ** - [@10emeDEV](https://github.com/10emeDEV)
+- **Romain LECROT-GAULIER** - [@healthyromain](https://github.com/healthyromain)
+- **Lucas MIDIERE** - [@Lucassssssssssssssssssssssssssssssss](https://github.com/Lucassssssssssssssssssssssssssssssss)
 
 ---
 
