@@ -11,7 +11,6 @@ import {
   numeric,
   doublePrecision,
   primaryKey,
-  unique,
 } from "drizzle-orm/pg-core";
 
 // USERS
@@ -22,10 +21,10 @@ export const users = pgTable("users", {
   firstName: varchar("first_name", { length: 50 }).notNull(),
   lastName: varchar("last_name", { length: 50 }).notNull(),
   passwordHash: text("password_hash").notNull(),
-  isActive: boolean("is_active").notNull(),
-  lastConnectionAt: timestamp("last_connection_at", { mode: "date" }).notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  lastConnectionAt: timestamp("last_connection_at", { mode: "date" }),
   encryptedSessionToken: text("encrypted_session_token"),
-  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+  expiresAt: timestamp("expires_at", { mode: "date" }),
 });
 
 // WEATHER STATIONS
@@ -41,8 +40,11 @@ export const weatherStations = pgTable("weather_stations", {
   status: varchar("status", { length: 20 }).notNull(),
   mqttTopic: varchar("mqtt_topic", { length: 255 }).unique(),
   lastSeenAt: timestamp("last_seen_at", { mode: "date" }),
-  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
-  updatedAt: timestamp("updated_at", { mode: "date" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { mode: "date" })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
   ownerUserId: integer("owner_user_id")
     .notNull()
     .references(() => users.userId),
@@ -56,7 +58,7 @@ export const stationSensors = pgTable("station_sensors", {
   model: varchar("model", { length: 100 }),
   serialNumber: varchar("serial_number", { length: 120 }).unique(),
   installedAt: timestamp("installed_at", { mode: "date" }),
-  isActive: boolean("is_active").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
   stationId: bigint("station_id", { mode: "number" })
     .notNull()
     .references(() => weatherStations.stationId),
@@ -83,7 +85,7 @@ export const weatherMeasurements = pgTable("weather_measurements", {
   measurementId: bigserial("measurement_id", { mode: "number" }).primaryKey(),
   measuredAt: timestamp("measured_at", { mode: "date" }).notNull(),
   value: doublePrecision("value_").notNull(),
-  receivedAt: timestamp("received_at", { mode: "date" }).notNull(),
+  receivedAt: timestamp("received_at", { mode: "date" }).notNull().defaultNow(),
   qualityStatus: varchar("quality_status", { length: 20 }).notNull(),
   measurementTypeId: integer("measurement_type_id")
     .notNull()
@@ -97,7 +99,7 @@ export const weatherMeasurements = pgTable("weather_measurements", {
 export const passwordResetTokens = pgTable("password_reset_tokens", {
   resetTokenId: bigserial("reset_token_id", { mode: "number" }).primaryKey(),
   tokenHash: text("token_hash").notNull().unique(),
-  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
   usedAt: timestamp("used_at", { mode: "date" }),
   userId: integer("user_id")
@@ -113,14 +115,11 @@ export const stationUserAccess = pgTable(
     stationId: bigint("station_id", { mode: "number" }).references(
       () => weatherStations.stationId,
     ),
-    grantedAt: timestamp("granted_at", { mode: "date" }).notNull(),
+    grantedAt: timestamp("granted_at", { mode: "date" }).notNull().defaultNow(),
     grantedByUserId: integer("granted_by_user_id").references(() => users.userId),
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.stationId] }),
-    // Ces contraintes UNIQUE sont présentes dans le SQL d'origine.
-    unique("station_user_access_user_id_unique").on(table.userId),
-    unique("station_user_access_station_id_unique").on(table.stationId),
   ],
 );
 
@@ -130,8 +129,8 @@ export const alertRules = pgTable("alert_rules", {
   alertKind: varchar("alert_kind", { length: 30 }).notNull(),
   comparisonOperator: varchar("comparison_operator", { length: 10 }),
   thresholdValue: doublePrecision("threshold_value"),
-  isEnabled: boolean("is_enabled").notNull(),
-  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+  isEnabled: boolean("is_enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   measurementTypeId: integer("measurement_type_id").references(
     () => measurementTypes.measurementTypeId,
   ),
@@ -148,7 +147,7 @@ export const alertEvents = pgTable("alert_events", {
   alertEventId: bigserial("alert_event_id", { mode: "number" }).primaryKey(),
   eventKind: varchar("event_kind", { length: 30 }).notNull(),
   message: text("message").notNull(),
-  triggeredAt: timestamp("triggered_at", { mode: "date" }).notNull(),
+  triggeredAt: timestamp("triggered_at", { mode: "date" }).notNull().defaultNow(),
   resolvedAt: timestamp("resolved_at", { mode: "date" }),
   acknowledgedAt: timestamp("acknowledged_at", { mode: "date" }),
   userId: integer("user_id")
@@ -168,7 +167,7 @@ export const userRoles = pgTable(
   {
     userId: integer("user_id").references(() => users.userId),
     roleId: integer("role_id").references(() => roles.roleId),
-    assignedAt: timestamp("assigned_at", { mode: "date" }).notNull(),
+    assignedAt: timestamp("assigned_at", { mode: "date" }).notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.roleId] }),
