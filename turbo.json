@@ -5,6 +5,9 @@
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
+    "check-types": {
+      "dependsOn": ["^check-types"]
+    },
     "lint": {
       "dependsOn": ["^lint"]
     },
