@@ -1,4 +1,12 @@
 @import "tailwindcss";
+@import "../../../packages/ui/src/styles/Header.css";
+@import "../../../packages/ui/src/styles/WelcomeBanner.css";
+@import "../../../packages/ui/src/styles/Homepage.css";
+@import "../../../packages/ui/src/styles/WeatherSummaryCard.css";
+@import "../../../packages/ui/src/styles/ForecastCard.css";
+@import "leaflet/dist/leaflet.css";
+@import "../../../packages/ui/src/styles/InteractiveWeatherMap.css";
+@source "../../../packages/ui/src";
 
 :root {
   --background: #ffffff;
@@ -9,7 +17,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-weather: var(--font-nunito);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,14 +28,14 @@
 }
 
 body {
+  margin: 0;
   background: #d7e8e7;
   color: var(--foreground);
   font-family: var(--font-geist-sans), sans-serif;
 }
 
-.weather-background {
-  min-height: 100svh;
-  width: 100%;
-  position: relative;
-  overflow: hidden;
+.font-weather {
+  font-family: var(--font-nunito), sans-serif;
+  font-weight: 700;
 }
+
