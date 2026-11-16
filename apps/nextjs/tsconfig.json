@@ -23,7 +23,9 @@
     }
   },
   "include": [
+    "../../packages/ui/nativewind-env.d.ts",
     "next-env.d.ts",
+    "nativewind-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
