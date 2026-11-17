@@ -1,288 +1,152 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { Crosshair, MapPin, Minus, Plus } from "lucide-react-native";
+import { useMemo, useRef, useState, type ComponentType, type RefAttributes } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Crosshair, Minus, Plus } from "lucide-react-native";
+import WebViewModule, { type WebViewMessageEvent, type WebViewProps } from "react-native-webview";
 
-const stations = [
-  { name: "Auxerre", temperature: "16 °C", coordinates: [3.57, 47.8] as [number, number] },
-  { name: "Nevers", temperature: "19 °C", coordinates: [3.15, 46.99] as [number, number] },
-  { name: "Dijon", temperature: "17 °C", coordinates: [5.04, 47.32] as [number, number] },
-  { name: "Besançon", temperature: "17 °C", coordinates: [6.02, 47.24] as [number, number] },
-  { name: "Vesoul", temperature: "17 °C", coordinates: [6.15, 47.62] as [number, number] },
-  { name: "Belfort", temperature: "17 °C", coordinates: [6.86, 47.64] as [number, number] },
-  { name: "Mâcon", temperature: "20 °C", coordinates: [4.83, 46.31] as [number, number] },
-  { name: "Lons-le-Saunier", temperature: "17 °C", coordinates: [5.55, 46.67] as [number, number] },
-];
+const WebView = WebViewModule as unknown as ComponentType<
+  WebViewProps & RefAttributes<WebViewModule>
+>;
 
-function getStationIcon(L: any, station: typeof stations[0], isActive: boolean) {
-  if (isActive) {
-    return L.divIcon({
-      className: "interactive-weather-map-marker-wrapper is-active",
-      html: `
-        <div class="interactive-weather-map-active-pin">
-          <div class="interactive-weather-map-target">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="7.5" fill="#ffffff" stroke="#007aff" stroke-width="2.5" />
-              <circle cx="12" cy="12" r="2.8" fill="#007aff" />
-              <line x1="12" y1="1" x2="12" y2="4.5" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" />
-              <line x1="12" y1="19.5" x2="12" y2="23" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" />
-              <line x1="1" y1="12" x2="4.5" y2="12" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" />
-              <line x1="19.5" y1="12" x2="23" y2="12" stroke="#007aff" stroke-width="2.5" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="interactive-weather-map-active-badge">
-            <strong>${station.name}</strong>
-            <small>${station.temperature}</small>
-          </div>
-        </div>
-      `,
-      iconAnchor: [11, 11],
-    });
-  }
-
-  return L.divIcon({
-    className: "interactive-weather-map-marker-wrapper",
-    html: `
-      <div class="interactive-weather-map-station-pin">
-        <button type="button" class="interactive-weather-map-marker">
-          <strong>${station.name}</strong>
-          <small>${station.temperature}</small>
-        </button>
-        <div class="interactive-weather-map-station-dot"></div>
-      </div>
-    `,
-    iconAnchor: [27, 34],
-  });
+interface Station {
+  name: string;
+  temperature: string;
+  coordinates: [number, number];
 }
 
+const stations: Station[] = [
+  { name: "Auxerre", temperature: "16 °C", coordinates: [3.57, 47.8] },
+  { name: "Nevers", temperature: "19 °C", coordinates: [3.15, 46.99] },
+  { name: "Dijon", temperature: "17 °C", coordinates: [5.04, 47.32] },
+  { name: "Besançon", temperature: "17 °C", coordinates: [6.02, 47.24] },
+  { name: "Vesoul", temperature: "17 °C", coordinates: [6.15, 47.62] },
+  { name: "Belfort", temperature: "17 °C", coordinates: [6.86, 47.64] },
+  { name: "Mâcon", temperature: "20 °C", coordinates: [4.83, 46.31] },
+  { name: "Lons-le-Saunier", temperature: "17 °C", coordinates: [5.55, 46.67] },
+];
+
 export default function InteractiveWeatherMap() {
-  const mapContainer = useRef<any>(null);
-  const mapRef = useRef<any>(null);
-  const leafletInstanceRef = useRef<any>(null);
-  const markersMapRef = useRef<Map<string, { marker: any; station: typeof stations[0] }>>(new Map());
-  const [selectedStation, setSelectedStation] = useState(
-    stations.find((s) => s.name === "Nevers") || stations[0]
+  const webViewRef = useRef<WebViewModule>(null);
+  const [selectedStation, setSelectedStation] = useState<Station>(
+    stations.find((s) => s.name === "Nevers") ?? stations[0]!
   );
 
-  useEffect(() => {
-    if (Platform.OS !== "web" || !mapContainer.current) return;
-
-    let isCancelled = false;
-    const container = mapContainer.current;
-
-    if (mapRef.current) {
-      mapRef.current.remove();
-      mapRef.current = null;
+  const leafletHtml = useMemo(
+    () => `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #e8f1f8; }
+    .station-pill {
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(255,255,255,0.92); border: 1px solid rgba(20,32,57,0.12);
+      border-radius: 12px; padding: 3px 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif; white-space: nowrap;
     }
-    if (container && container._leaflet_id) {
-      delete container._leaflet_id;
+    .station-pill.active {
+      background: #087cff; color: #ffffff; border-color: #ffffff;
+    }
+    .station-pill strong { font-size: 11px; line-height: 1.2; }
+    .station-pill small { font-size: 10px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    const stations = ${JSON.stringify(stations)};
+    let activeName = "Nevers";
+    const map = L.map("map", { zoomControl: false }).setView([47.15, 5.2], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap",
+      maxZoom: 19
+    }).addTo(map);
+
+    const markers = {};
+    function createIcon(st, isActive) {
+      return L.divIcon({
+        className: "",
+        html: '<div class="station-pill ' + (isActive ? 'active' : '') + '"><strong>' + st.name + '</strong><small>' + st.temperature + '</small></div>',
+        iconAnchor: [30, 18]
+      });
     }
 
-    import("leaflet")
-      .then((leafletModule) => {
-        if (isCancelled || !mapContainer.current) return;
+    stations.forEach((st) => {
+      const m = L.marker([st.coordinates[1], st.coordinates[0]], {
+        icon: createIcon(st, st.name === activeName),
+        zIndexOffset: st.name === activeName ? 1000 : 0
+      }).addTo(map);
 
-        const L = (
-          (window as any).L?.map
-            ? (window as any).L
-            : (leafletModule as any)?.default?.map
-              ? (leafletModule as any).default
-              : (leafletModule as any)?.map
-                ? leafletModule
-                : (window as any).L || (leafletModule as any)?.default || leafletModule
-        );
-
-        if (!L || typeof L.map !== "function") {
-          console.error("Leaflet n'a pas pu être chargé correctement", leafletModule);
-          return;
-        }
-
-        if (container._leaflet_id) {
-          delete container._leaflet_id;
-        }
-
-        const activeMap = L.map(container, {
-          zoomControl: false,
-          attributionControl: true,
-        }).setView([47.15, 5.2], 7);
-
-        mapRef.current = activeMap;
-
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "© OpenStreetMap contributors",
-          maxZoom: 19,
-        }).addTo(activeMap);
-
-        leafletInstanceRef.current = L;
-        markersMapRef.current.clear();
-
-        stations.forEach((station) => {
-          const isActive = station.name === selectedStation.name;
-          const marker = L.marker([station.coordinates[1], station.coordinates[0]], {
-            icon: getStationIcon(L, station, isActive),
-            zIndexOffset: isActive ? 1000 : 0,
-          }).addTo(activeMap);
-
-          marker.on("click", () => {
-            setSelectedStation(station);
-            activeMap.flyTo([station.coordinates[1], station.coordinates[0]], 9);
-          });
-
-          markersMapRef.current.set(station.name, { marker, station });
+      m.on("click", () => {
+        activeName = st.name;
+        Object.entries(markers).forEach(([name, item]) => {
+          item.marker.setIcon(createIcon(item.st, name === activeName));
+          item.marker.setZIndexOffset(name === activeName ? 1000 : 0);
         });
-
-        requestAnimationFrame(() => {
-          if (!isCancelled && mapRef.current) {
-            mapRef.current.invalidateSize();
-          }
-        });
-        setTimeout(() => {
-          if (!isCancelled && mapRef.current) {
-            mapRef.current.invalidateSize();
-          }
-        }, 200);
-      })
-      .catch((err) => {
-        console.error("Erreur d'initialisation de la carte:", err);
+        map.flyTo([st.coordinates[1], st.coordinates[0]], 9);
+        window.ReactNativeWebView?.postMessage(JSON.stringify(st));
       });
 
-    return () => {
-      isCancelled = true;
-      if (mapRef.current) {
-        mapRef.current.remove();
-        mapRef.current = null;
-      }
-      if (container && container._leaflet_id) {
-        delete container._leaflet_id;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (Platform.OS !== "web" || !leafletInstanceRef.current || markersMapRef.current.size === 0) return;
-    const L = leafletInstanceRef.current;
-    markersMapRef.current.forEach(({ marker, station }) => {
-      const isActive = station.name === selectedStation.name;
-      marker.setIcon(getStationIcon(L, station, isActive));
-      marker.setZIndexOffset(isActive ? 1000 : 0);
+      markers[st.name] = { marker: m, st };
     });
-  }, [selectedStation]);
 
-  const recenter = () => {
-    if (Platform.OS === "web") {
-      mapRef.current?.flyTo([47.15, 5.2], 7);
-    } else {
-      setSelectedStation(stations[1]);
+    window.zoomInMap = () => map.zoomIn();
+    window.zoomOutMap = () => map.zoomOut();
+    window.recenterMap = () => map.flyTo([47.15, 5.2], 7);
+  </script>
+</body>
+</html>`,
+    []
+  );
+
+  const zoomIn = () => webViewRef.current?.injectJavaScript("window.zoomInMap(); true;");
+  const zoomOut = () => webViewRef.current?.injectJavaScript("window.zoomOutMap(); true;");
+  const recenter = () => webViewRef.current?.injectJavaScript("window.recenterMap(); true;");
+
+  const handleMessage = (event: WebViewMessageEvent) => {
+    try {
+      const parsed: unknown = JSON.parse(event.nativeEvent.data);
+      if (
+        typeof parsed === "object" &&
+        parsed !== null &&
+        "name" in parsed &&
+        typeof parsed.name === "string"
+      ) {
+        const found = stations.find((s) => s.name === parsed.name);
+        if (found) setSelectedStation(found);
+      }
+    } catch {
+      // Ignore les messages non-JSON
     }
   };
 
-  const zoomIn = () => {
-    if (Platform.OS === "web") {
-      mapRef.current?.zoomIn();
-    }
-  };
-
-  const zoomOut = () => {
-    if (Platform.OS === "web") {
-      mapRef.current?.zoomOut();
-    }
-  };
-
-  /* Rendu Web : Carte Leaflet OpenStreetMap */
-  if (Platform.OS === "web") {
-    return (
-      <View className="interactive-weather-map-card" accessibilityRole="region" accessibilityLabel="Carte France">
-        <View className="interactive-weather-map-heading">
-          <Text className="font-sans text-[20px] font-bold text-[#142039]">Carte</Text>
-          <Text className="font-sans text-[12px] text-[#718198]">France</Text>
-        </View>
-
-        <View className="interactive-weather-map-surface" ref={mapContainer} />
-
-        <View className="interactive-weather-map-footer">
-          <View className="interactive-weather-map-zoom-controls">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Dézoomer"
-              className="interactive-weather-map-zoom-btn web:cursor-pointer"
-              onPress={zoomOut}
-            >
-              <Minus color="#142039" size={14} strokeWidth={2.5} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Zoomer"
-              className="interactive-weather-map-zoom-btn web:cursor-pointer"
-              onPress={zoomIn}
-            >
-              <Plus color="#142039" size={14} strokeWidth={2.5} />
-            </Pressable>
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Recentrer"
-            className="interactive-weather-map-recenter-btn web:cursor-pointer"
-            onPress={recenter}
-          >
-            <Crosshair color="#087cff" size={15} strokeWidth={2.5} />
-            <Text className="font-sans text-[12px] font-semibold text-[#142039]">Recentrer</Text>
-          </Pressable>
-        </View>
-      </View>
-    );
-  }
-
-  /* Rendu Mobile : Sélecteur tactile & interactif de stations */
   return (
     <View className="mx-5 rounded-[24px] border border-white/60 bg-white/70 p-5 shadow-lg">
       <View className="flex-row items-center justify-between">
         <Text className="font-sans text-[20px] font-bold text-[#142039]">Carte</Text>
-        <Text className="font-sans text-[12px] text-[#718198]">France</Text>
+        <Text className="font-sans text-[12px] text-[#718198]">
+          {selectedStation.name} • {selectedStation.temperature}
+        </Text>
       </View>
 
-      <View className="mt-3 overflow-hidden rounded-[16px] border border-white/50 bg-white/80 p-3.5">
-        <View className="flex-row items-center justify-between pb-2">
-          <View className="flex-row items-center gap-1.5">
-            <View className="h-5 w-5 items-center justify-center rounded-full border-2 border-[#087cff] bg-white">
-              <View className="h-1.5 w-1.5 rounded-full bg-[#087cff]" />
-            </View>
-            <Text className="font-sans text-[12px] font-semibold text-[#142039]">
-              Station active : <Text className="font-bold text-[#087cff]">{selectedStation.name}</Text>
-            </Text>
-          </View>
-          <Text className="font-weather text-[14px] font-bold text-[#142039]">
-            {selectedStation.temperature}
-          </Text>
-        </View>
-
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2.5 py-1.5">
-          {stations.map((station) => {
-            const isSelected = station.name === selectedStation.name;
-            return (
-              <Pressable
-                key={station.name}
-                onPress={() => setSelectedStation(station)}
-                className={
-                  isSelected
-                    ? "min-w-[92px] items-center rounded-[14px] border-2 border-[#087cff] bg-white p-2.5 shadow-sm"
-                    : "min-w-[92px] items-center rounded-[14px] border border-white/60 bg-white/50 p-2.5"
-                }
-              >
-                <View className="flex-row items-center gap-1">
-                  {isSelected && <MapPin color="#087cff" size={12} />}
-                  <Text className={isSelected ? "font-sans text-[12px] font-bold text-[#142039]" : "font-sans text-[12px] font-medium text-[#142039]"}>
-                    {station.name}
-                  </Text>
-                </View>
-                <Text className="font-weather mt-0.5 text-[11px] text-[#718198]">{station.temperature}</Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+      {/* Zone de carte interactive */}
+      <View className="mt-3 h-[260px] overflow-hidden rounded-[16px] border border-white/50">
+        <WebView
+          ref={webViewRef}
+          originWhitelist={["*"]}
+          source={{ html: leafletHtml }}
+          style={{ flex: 1, backgroundColor: "transparent" }}
+          scrollEnabled={false}
+          nestedScrollEnabled
+          onMessage={handleMessage}
+        />
       </View>
 
+      {/* Boutons Zoom & Recentrer */}
       <View className="mt-3.5 flex-row items-center justify-between pt-1">
         <View className="flex-row items-center gap-2">
           <Pressable

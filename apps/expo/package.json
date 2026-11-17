@@ -3,16 +3,18 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
-    "@repo/ui": "workspace:*",
-    "@repo/validation": "workspace:*",
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo-google-fonts/nunito": "^0.4.2",
+    "@repo/ui": "workspace:*",
+    "@repo/validation": "workspace:*",
     "expo": "~58.0.22",
     "expo-font": "~12.0.10",
     "expo-status-bar": "~58.0.4",
     "nativewind": "^4.1.23",
     "react": "19.3.0",
-    "react-native": "0.88.1"
+    "react-native": "0.88.1",
+    "react-native-css-interop": "^0.2.7",
+    "react-native-webview": "14.0.1"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
