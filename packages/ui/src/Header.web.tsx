@@ -9,7 +9,7 @@ export default function Header() {
   const [profileOpen, setProfileOpen] = useState(false);
 
   return (
-    <header className="header-glass-shadow relative mx-0 mt-0 flex min-h-20 w-full items-center rounded-b-[20px] border border-white/60 bg-white/70 px-7.5 backdrop-blur-md">
+    <header className="header-glass-shadow sticky top-0 z-50 mx-0 mt-0 flex min-h-20 w-full items-center rounded-b-[20px] border border-white/60 bg-white/70 px-7.5 backdrop-blur-md">
       {/* Brand logo and application title */}
       <a href="#home" className="flex min-w-32.5 items-center text-[16px] font-bold text-[#163758]">
         <span className="mr-2 flex h-10 w-10 items-center justify-center rounded-xl bg-[#1768e5] text-[#d8ecff]"><CloudSun size={24} strokeWidth={2.2} /></span>

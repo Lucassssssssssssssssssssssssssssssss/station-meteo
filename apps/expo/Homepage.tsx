@@ -19,13 +19,15 @@ export default function Homepage() {
           className="absolute inset-0 h-full w-full"
         />
         <StatusBar style="dark" />
+        {/* Fixed header staying visible throughout scroll */}
+        <Header />
         {/* Main scrollable view */}
         <ScrollView
           nestedScrollEnabled
-          contentContainerClassName="gap-5 pb-12"
+          className="flex-1"
+          contentContainerClassName="gap-5 pt-3 pb-12"
           showsVerticalScrollIndicator={false}
         >
-          <Header />
           <WelcomeBanner />
           <WeatherSummaryCard />
           <InteractiveWeatherMap />
