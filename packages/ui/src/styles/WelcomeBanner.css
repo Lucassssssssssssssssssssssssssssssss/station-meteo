@@ -1,0 +1,5 @@
+.welcome-banner {
+  box-shadow: 0 8px 24px rgba(27, 92, 155, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}

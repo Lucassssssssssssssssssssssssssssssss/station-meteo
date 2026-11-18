@@ -1,19 +1,16 @@
-import "./global.css";
-import { StatusBar } from "expo-status-bar";
-import { View, Image } from "react-native";
+import Homepage from './Homepage';
+import './global.css';
+import { useFonts } from "expo-font";
+import { Geist_400Regular } from "@expo-google-fonts/geist";
+import { Nunito_700Bold } from "@expo-google-fonts/nunito";
 
-const backgroundMobile = require("../../packages/ui/assets/Background-Mobile.jpeg");
-
+/**
+ * Main application entry point loading custom fonts and rendering Homepage.
+ */
 export default function App() {
-  return (
-    <View className="flex-1 relative">
-      <Image
-        source={backgroundMobile}
-        resizeMode="cover"
-        className="absolute inset-0 w-full h-full"
-        accessibilityLabel="Station météo"
-      />
-      <StatusBar style="light" />
-    </View>
-  );
+  const [fontsLoaded] = useFonts({ Geist_400Regular, Nunito_700Bold });
+
+  if (!fontsLoaded) return null;
+
+  return <Homepage />;
 }

@@ -7,8 +7,20 @@
   "scripts": {
     "check-types": "tsc --noEmit"
   },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.468.0",
+    "lucide-react-native": "^0.468.0",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.20.0",
+    "react-native-webview": "14.0.1"
+  },
   "devDependencies": {
-    "react": "^18.0.0",
+    "@types/leaflet": "^1.9.22",
+    "@types/react": "^19.0.0",
+    "nativewind": "^4.1.23",
     "typescript": "^5.0.0"
   }
 }
