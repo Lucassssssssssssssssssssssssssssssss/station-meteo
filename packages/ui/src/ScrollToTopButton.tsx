@@ -23,16 +23,16 @@ export default function ScrollToTopButton({
   return (
     <View
       pointerEvents="box-none"
-      style={{ top: Math.max(insets.top, 12) + 60 }}
+      style={{ top: Math.max(insets.top, 12) + 80 }}
       className="absolute left-0 right-0 z-40 items-center"
     >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Remonter en haut"
         onPress={onPress}
-        className="h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-[#087cff]/85 shadow-md active:scale-90"
+        className="h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-[#087cff]/85 shadow-md active:scale-90"
       >
-        <ArrowUp color="#ffffff" size={17} strokeWidth={2.5} />
+        <ArrowUp color="#ffffff" size={22} strokeWidth={2.5} />
       </Pressable>
     </View>
   );
