@@ -4,6 +4,7 @@ import WelcomeBanner from "../../../packages/ui/src/WelcomeBanner.web";
 import WeatherSummaryCard from "../../../packages/ui/src/WeatherSummaryCard.web";
 import ForecastCard from "../../../packages/ui/src/ForecastCard.web";
 import InteractiveWeatherMap from "../../../packages/ui/src/InteractiveWeatherMap.web";
+import ScrollToTopButton from "../../../packages/ui/src/ScrollToTopButton.web";
 import backgroundDesktop from "../../../packages/ui/assets/Background-Desktop.png";
 
 /**
@@ -11,7 +12,7 @@ import backgroundDesktop from "../../../packages/ui/assets/Background-Desktop.pn
  */
 export default function Homepage() {
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden">
+    <main className="relative min-h-screen w-full overflow-x-clip">
       {/* Background landscape image */}
       <Image
         src={backgroundDesktop}
@@ -33,6 +34,8 @@ export default function Homepage() {
         </section>
         <ForecastCard />
       </div>
+      {/* Floating back-to-top button */}
+      <ScrollToTopButton />
     </main>
   );
 }

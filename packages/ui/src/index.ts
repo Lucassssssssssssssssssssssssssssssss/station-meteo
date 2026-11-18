@@ -7,3 +7,4 @@ export { default as WelcomeBanner } from "./WelcomeBanner";
 export { default as WeatherSummaryCard } from "./WeatherSummaryCard";
 export { default as ForecastCard } from "./ForecastCard";
 export { default as InteractiveWeatherMap } from "./InteractiveWeatherMap";
+export { default as ScrollToTopButton } from "./ScrollToTopButton";
