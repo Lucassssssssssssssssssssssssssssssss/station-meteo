@@ -9,7 +9,7 @@ interface ScrollToTopButtonProps {
 }
 
 /**
- * Floating button to smoothly scroll back to top on web.
+ * Floating button positioned top-center under the header to smoothly scroll back to top on web.
  */
 export default function ScrollToTopButton({
   onPress,
@@ -53,13 +53,15 @@ export default function ScrollToTopButton({
   };
 
   return (
-    <button
-      type="button"
-      aria-label="Remonter en haut"
-      onClick={handleClick}
-      className="fixed bottom-7 right-7 z-50 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/70 bg-[#087cff]/80 text-white shadow-lg backdrop-blur-md transition hover:scale-110 hover:bg-[#087cff] active:scale-95"
-    >
-      <ArrowUp size={20} strokeWidth={2.5} />
-    </button>
+    <div className="fixed top-22 left-1/2 -translate-x-1/2 z-40 flex items-center justify-center">
+      <button
+        type="button"
+        aria-label="Remonter en haut"
+        onClick={handleClick}
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/80 bg-[#087cff]/85 text-white shadow-md backdrop-blur-md transition hover:scale-110 hover:bg-[#087cff] active:scale-95"
+      >
+        <ArrowUp size={17} strokeWidth={2.5} />
+      </button>
+    </div>
   );
 }

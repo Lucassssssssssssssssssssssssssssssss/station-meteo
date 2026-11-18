@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowUp } from "lucide-react-native";
-import { Pressable } from "react-native";
+import { Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ScrollToTopButtonProps {
   onPress: () => void;
@@ -9,22 +10,30 @@ interface ScrollToTopButtonProps {
 }
 
 /**
- * Floating button to smoothly scroll back to top on mobile.
+ * Floating button positioned top-center under the header to smoothly scroll back to top on mobile.
  */
 export default function ScrollToTopButton({
   onPress,
   visible = true,
 }: ScrollToTopButtonProps) {
+  const insets = useSafeAreaInsets();
+
   if (!visible) return null;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Remonter en haut"
-      onPress={onPress}
-      className="absolute bottom-6 right-5 z-40 h-10 w-10 items-center justify-center rounded-full border border-white/70 bg-[#087cff]/80 shadow-lg active:scale-90"
+    <View
+      pointerEvents="box-none"
+      style={{ top: Math.max(insets.top, 12) + 60 }}
+      className="absolute left-0 right-0 z-40 items-center"
     >
-      <ArrowUp color="#ffffff" size={20} strokeWidth={2.5} />
-    </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Remonter en haut"
+        onPress={onPress}
+        className="h-8 w-8 items-center justify-center rounded-full border border-white/80 bg-[#087cff]/85 shadow-md active:scale-90"
+      >
+        <ArrowUp color="#ffffff" size={17} strokeWidth={2.5} />
+      </Pressable>
+    </View>
   );
 }
