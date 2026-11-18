@@ -68,6 +68,13 @@ pnpm check-types
 
 ---
 
+## Language & Localization
+
+- **Codebase & Git:** All code (variables, functions, types), technical comments, commit messages, and PR descriptions must be written in **English**.
+- **User-Facing Content:** The application is intended for French-speaking users. All UI copy, labels, validation messages, API error messages, and user-facing database values must be written in **French**.
+
+---
+
 ## Database & Drizzle ORM (`packages/db`)
 
 - Never modify PostgreSQL schema directly in the database. Always update the Drizzle schema files in `packages/db/schema`.

@@ -18,4 +18,4 @@ if (process.env.NODE_ENV !== 'production') {
 
 export const db = drizzle(pool, { schema });
 export * from './schema';
-
+export { pool };
