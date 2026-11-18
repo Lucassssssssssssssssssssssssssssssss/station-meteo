@@ -14,6 +14,9 @@ const forecast = [
   { date: "07/01", icon: CloudSun, temperature: "11 / 18 °C" },
 ];
 
+/**
+ * ForecastCard component displaying 7-day weather history/forecast for mobile.
+ */
 export default function ForecastCard() {
   const [selectedDate, setSelectedDate] = useState<string>(forecast[0].date);
 
@@ -23,10 +26,12 @@ export default function ForecastCard() {
       accessibilityLabel="Dernières données enregistrées"
       className="forecast-card mx-5 md:mx-16"
     >
+      {/* Section title */}
       <Text className="font-sans text-[20px] font-bold text-[#142039]">
         Dernières données enregistrées
       </Text>
 
+      {/* Horizontal scrollable forecast list */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

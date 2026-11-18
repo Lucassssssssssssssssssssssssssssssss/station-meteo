@@ -26,6 +26,9 @@ const stations: Station[] = [
   { name: "Lons-le-Saunier", temperature: "17 °C", coordinates: [5.55, 46.67] },
 ];
 
+/**
+ * InteractiveWeatherMap component rendering Leaflet map via WebView for mobile.
+ */
 export default function InteractiveWeatherMap() {
   const webViewRef = useRef<WebViewModule>(null);
   const [selectedStation, setSelectedStation] = useState<Station>(
@@ -42,17 +45,31 @@ export default function InteractiveWeatherMap() {
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #e8f1f8; }
-    .station-pill {
+    .station-pin {
       display: flex; flex-direction: column; align-items: center;
-      background: rgba(255,255,255,0.92); border: 1px solid rgba(20,32,57,0.12);
-      border-radius: 12px; padding: 3px 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.12);
       font-family: -apple-system, BlinkMacSystemFont, sans-serif; white-space: nowrap;
     }
-    .station-pill.active {
-      background: #087cff; color: #ffffff; border-color: #ffffff;
+    .station-pill {
+      display: flex; flex-direction: column; align-items: center;
+      background: rgba(255,255,255,0.95); border: 1px solid rgba(20,32,57,0.08);
+      border-radius: 12px; padding: 4px 10px; box-shadow: 0 4px 12px rgba(20,32,57,0.12);
     }
-    .station-pill strong { font-size: 11px; line-height: 1.2; }
-    .station-pill small { font-size: 10px; opacity: 0.85; }
+    .station-pill strong { font-size: 11px; color: #142039; line-height: 1.2; }
+    .station-pill small { font-size: 10px; color: #5b6b82; margin-top: 1px; }
+    .station-dot {
+      width: 6px; height: 6px; border-radius: 999px; background: #142039; margin-top: 3px;
+    }
+    .active-pin {
+      display: flex; align-items: center; gap: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif; white-space: nowrap;
+    }
+    .active-badge {
+      display: flex; flex-direction: column;
+      background: rgba(255,255,255,0.96); border: 1px solid rgba(8,124,255,0.2);
+      border-radius: 12px; padding: 4px 10px; box-shadow: 0 4px 14px rgba(20,32,57,0.14);
+    }
+    .active-badge strong { font-size: 11px; color: #142039; line-height: 1.2; }
+    .active-badge small { font-size: 10px; color: #5b6b82; margin-top: 1px; }
   </style>
 </head>
 <body>
@@ -62,16 +79,33 @@ export default function InteractiveWeatherMap() {
     let activeName = "Nevers";
     const map = L.map("map", { zoomControl: false }).setView([47.15, 5.2], 7);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap",
+      attribution: "© OpenStreetMap contributors",
       maxZoom: 19
     }).addTo(map);
 
     const markers = {};
     function createIcon(st, isActive) {
+      if (isActive) {
+        return L.divIcon({
+          className: "",
+          html: '<div class="active-pin">' +
+            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none">' +
+              '<circle cx="12" cy="12" r="7.5" fill="#ffffff" stroke="#087cff" stroke-width="2.5" />' +
+              '<circle cx="12" cy="12" r="2.8" fill="#087cff" />' +
+              '<line x1="12" y1="1" x2="12" y2="4.5" stroke="#087cff" stroke-width="2.5" stroke-linecap="round" />' +
+              '<line x1="12" y1="19.5" x2="12" y2="23" stroke="#087cff" stroke-width="2.5" stroke-linecap="round" />' +
+              '<line x1="1" y1="12" x2="4.5" y2="12" stroke="#087cff" stroke-width="2.5" stroke-linecap="round" />' +
+              '<line x1="19.5" y1="12" x2="23" y2="12" stroke="#087cff" stroke-width="2.5" stroke-linecap="round" />' +
+            '</svg>' +
+            '<div class="active-badge"><strong>' + st.name + '</strong><small>' + st.temperature + '</small></div>' +
+          '</div>',
+          iconAnchor: [11, 11]
+        });
+      }
       return L.divIcon({
         className: "",
-        html: '<div class="station-pill ' + (isActive ? 'active' : '') + '"><strong>' + st.name + '</strong><small>' + st.temperature + '</small></div>',
-        iconAnchor: [30, 18]
+        html: '<div class="station-pin"><div class="station-pill"><strong>' + st.name + '</strong><small>' + st.temperature + '</small></div><div class="station-dot"></div></div>',
+        iconAnchor: [34, 42]
       });
     }
 
@@ -120,21 +154,19 @@ export default function InteractiveWeatherMap() {
         if (found) setSelectedStation(found);
       }
     } catch {
-      // Ignore les messages non-JSON
+      // Ignore non-JSON messages
     }
   };
 
   return (
-    <View className="mx-5 rounded-[24px] border border-white/60 bg-white/70 p-5 shadow-lg">
+    <View className="mx-4 rounded-[28px] border border-white/80 bg-white/80 p-5 shadow-lg">
       <View className="flex-row items-center justify-between">
         <Text className="font-sans text-[20px] font-bold text-[#142039]">Carte</Text>
-        <Text className="font-sans text-[12px] text-[#718198]">
-          {selectedStation.name} • {selectedStation.temperature}
-        </Text>
+        <Text className="font-sans text-[12px] text-[#718198]">France</Text>
       </View>
 
-      {/* Zone de carte interactive */}
-      <View className="mt-3 h-[260px] overflow-hidden rounded-[16px] border border-white/50">
+      {/* Interactive Leaflet web map container */}
+      <View className="mt-3.5 h-[260px] overflow-hidden rounded-[20px] border border-white/70">
         <WebView
           ref={webViewRef}
           originWhitelist={["*"]}
@@ -146,14 +178,14 @@ export default function InteractiveWeatherMap() {
         />
       </View>
 
-      {/* Boutons Zoom & Recentrer */}
-      <View className="mt-3.5 flex-row items-center justify-between pt-1">
+      {/* Zoom and recenter controls */}
+      <View className="mt-4 flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Dézoomer"
             onPress={zoomOut}
-            className="h-8 w-8 items-center justify-center rounded-full border border-white/60 bg-white/85 shadow-sm active:scale-95"
+            className="h-9 w-9 items-center justify-center rounded-full border border-white/80 bg-white/95 shadow-sm active:scale-95"
           >
             <Minus color="#142039" size={14} strokeWidth={2.5} />
           </Pressable>
@@ -161,7 +193,7 @@ export default function InteractiveWeatherMap() {
             accessibilityRole="button"
             accessibilityLabel="Zoomer"
             onPress={zoomIn}
-            className="h-8 w-8 items-center justify-center rounded-full border border-white/60 bg-white/85 shadow-sm active:scale-95"
+            className="h-9 w-9 items-center justify-center rounded-full border border-white/80 bg-white/95 shadow-sm active:scale-95"
           >
             <Plus color="#142039" size={14} strokeWidth={2.5} />
           </Pressable>
@@ -171,10 +203,10 @@ export default function InteractiveWeatherMap() {
           accessibilityRole="button"
           accessibilityLabel="Recentrer"
           onPress={recenter}
-          className="flex-row items-center gap-1.5 rounded-full border border-white/60 bg-white/85 px-3.5 py-1.5 shadow-sm active:scale-95"
+          className="flex-row items-center gap-2 rounded-full border border-white/80 bg-white/95 px-4 py-2 shadow-sm active:scale-95"
         >
-          <Crosshair color="#087cff" size={14} strokeWidth={2.5} />
-          <Text className="font-sans text-[12px] font-semibold text-[#142039]">Recentrer</Text>
+          <Crosshair color="#087cff" size={15} strokeWidth={2.5} />
+          <Text className="font-sans text-[13px] font-semibold text-[#142039]">Recentrer</Text>
         </Pressable>
       </View>
     </View>

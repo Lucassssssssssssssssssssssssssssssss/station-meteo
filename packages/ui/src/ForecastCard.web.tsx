@@ -13,12 +13,17 @@ const forecast = [
   { date: "07/01", icon: CloudSun, temperature: "11 / 18 °C" },
 ];
 
+/**
+ * ForecastCard component displaying 7-day weather history/forecast for web.
+ */
 export default function ForecastCard() {
   const [selectedDate, setSelectedDate] = useState(forecast[0].date);
 
   return (
     <section className="forecast-card" aria-labelledby="forecast-title">
+      {/* Section title */}
       <h2 id="forecast-title">Dernières données enregistrées</h2>
+      {/* 7-column forecast grid list */}
       <div className="forecast-list">
         {forecast.map(({ date, icon: Icon, temperature }) => (
           <button type="button" className={`forecast-day ${selectedDate === date ? "forecast-day-selected" : ""}`} key={date} aria-pressed={selectedDate === date} onClick={() => setSelectedDate(date)}>

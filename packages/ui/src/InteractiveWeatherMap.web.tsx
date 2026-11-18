@@ -13,6 +13,9 @@ const stations = [
   { name: "Lons-le-Saunier", temperature: "17 °C", coordinates: [5.55, 46.67] as [number, number] },
 ];
 
+/**
+ * Generate custom HTML DivIcon for Leaflet station markers.
+ */
 function getStationIcon(L: any, station: typeof stations[0], isActive: boolean) {
   if (isActive) {
     return L.divIcon({
@@ -54,6 +57,9 @@ function getStationIcon(L: any, station: typeof stations[0], isActive: boolean) 
   });
 }
 
+/**
+ * InteractiveWeatherMap component rendering Leaflet map for web browsers.
+ */
 export default function InteractiveWeatherMap() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
@@ -63,6 +69,7 @@ export default function InteractiveWeatherMap() {
     stations.find((s) => s.name === "Nevers") || stations[0]
   );
 
+  // Initialize Leaflet map and station markers
   useEffect(() => {
     if (!mapContainer.current) return;
 
@@ -92,7 +99,7 @@ export default function InteractiveWeatherMap() {
         ) as typeof import("leaflet");
 
         if (!L || typeof L.map !== "function") {
-          console.error("Leaflet n'a pas pu être chargé correctement", leafletModule);
+          console.error("Leaflet could not be loaded properly", leafletModule);
           return;
         }
 
@@ -142,7 +149,7 @@ export default function InteractiveWeatherMap() {
         }, 200);
       })
       .catch((err) => {
-        console.error("Erreur d'initialisation de la carte:", err);
+        console.error("Error initializing Leaflet map:", err);
       });
 
     return () => {
@@ -157,6 +164,7 @@ export default function InteractiveWeatherMap() {
     };
   }, []);
 
+  // Synchronize active marker icon when selected station changes
   useEffect(() => {
     if (!leafletInstanceRef.current || markersMapRef.current.size === 0) return;
     const L = leafletInstanceRef.current;
@@ -181,11 +189,14 @@ export default function InteractiveWeatherMap() {
 
   return (
     <section className="interactive-weather-map-card" aria-labelledby="map-title">
+      {/* Map card title */}
       <div className="interactive-weather-map-heading">
         <h2 id="map-title">Carte</h2>
         <span>France</span>
       </div>
+      {/* Leaflet map container */}
       <div className="interactive-weather-map-surface" ref={mapContainer} />
+      {/* Map zoom and recenter controls */}
       <div className="interactive-weather-map-footer">
         <div className="interactive-weather-map-zoom-controls">
           <button

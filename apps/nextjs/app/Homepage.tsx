@@ -6,9 +6,13 @@ import ForecastCard from "../../../packages/ui/src/ForecastCard.web";
 import InteractiveWeatherMap from "../../../packages/ui/src/InteractiveWeatherMap.web";
 import backgroundDesktop from "../../../packages/ui/assets/Background-Desktop.png";
 
+/**
+ * Homepage component assembling the web dashboard layout for Next.js.
+ */
 export default function Homepage() {
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden">
+      {/* Background landscape image */}
       <Image
         src={backgroundDesktop}
         alt=""
@@ -18,9 +22,11 @@ export default function Homepage() {
         className="object-cover"
         aria-hidden="true"
       />
+      {/* Dashboard content overlay */}
       <div className="relative z-10 flex min-h-screen flex-col gap-7.5 pb-10">
         <Header />
         <WelcomeBanner />
+        {/* Weather summary and interactive map grid */}
         <section className="weather-dashboard">
           <WeatherSummaryCard />
           <InteractiveWeatherMap />
