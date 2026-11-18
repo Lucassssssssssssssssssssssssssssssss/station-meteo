@@ -35,7 +35,7 @@ export default function Header() {
     <>
       <View
         style={{ paddingTop: Math.max(insets.top, 12) + 8 }}
-        className="relative z-20 w-full flex-row items-center justify-between rounded-b-[28px] border-b border-white/85 bg-white/85 px-4 pb-3.5 shadow-sm md:min-h-20 md:px-7.5 md:pt-3.5"
+        className="relative z-20 w-full flex-row items-center justify-between overflow-hidden rounded-b-[28px] border-b border-white/90 bg-[#eef5fc]/95 px-4 pb-3.5 md:min-h-20 md:px-7.5 md:pt-3.5"
       >
         {/* Left: Mobile hamburger button + Weather logo */}
         <View className="flex-row items-center gap-3">
@@ -43,7 +43,7 @@ export default function Header() {
             accessibilityRole="button"
             accessibilityLabel="Ouvrir le menu de navigation"
             onPress={() => setMenuOpen(true)}
-            className="h-10 w-10 items-center justify-center rounded-xl bg-[#e6f2ff]/90 active:scale-95 md:hidden"
+            className="h-10 w-10 items-center justify-center rounded-xl bg-[#dcebff] active:scale-95 md:hidden"
           >
             <Menu color="#5480ae" size={22} strokeWidth={2.2} />
           </Pressable>
@@ -91,7 +91,7 @@ export default function Header() {
         </View>
 
         {/* Right: User profile */}
-        <View className="relative flex-row items-center gap-2 rounded-full border border-white/90 bg-[#e6f2ff]/85 px-2.5 py-1.5">
+        <View className="relative flex-row items-center gap-2 rounded-full border border-white/90 bg-[#dcebff] px-2.5 py-1.5">
           <View className="h-7 w-7 items-center justify-center rounded-full border border-white bg-[#e89d89]">
             <UserRound color="#ffffff" size={16} strokeWidth={2.2} />
           </View>

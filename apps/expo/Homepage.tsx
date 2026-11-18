@@ -20,7 +20,7 @@ import {
 const backgroundMobile = require("../../packages/ui/assets/Background-Mobile.jpeg");
 
 /**
- * Homepage component assembling the mobile weather dashboard for Expo.
+- Homepage component assembling the mobile weather dashboard for Expo.
  */
 export default function Homepage() {
   const scrollViewRef = useRef<ElementRef<typeof ScrollView>>(null);
@@ -46,13 +46,15 @@ export default function Homepage() {
         />
         <StatusBar style="dark" />
         {/* Fixed header staying visible throughout scroll */}
-        <Header />
+        <View className="absolute left-0 right-0 top-0 z-30">
+          <Header />
+        </View>
         {/* Main scrollable view */}
         <ScrollView
           ref={scrollViewRef}
           nestedScrollEnabled
           className="flex-1"
-          contentContainerClassName="gap-5 pt-3 pb-12"
+          contentContainerClassName="gap-5 pt-[112px] pb-12"
           showsVerticalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
