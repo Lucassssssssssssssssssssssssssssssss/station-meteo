@@ -6,6 +6,13 @@ This document outlines the coding standards, repository workflow, and developmen
 
 ---
 
+## Language & Localization
+
+- **Codebase & Git:** All code (variables, functions, types), technical comments, commit messages, and PR descriptions must be written in **English**.
+- **User-Facing Content:** The application is intended for French-speaking users. All UI copy, labels, validation messages, API error messages, and user-facing database values must be written in **French**.
+
+---
+
 ## Architecture & Monorepo Structure
 
 This project is managed as a monorepo using **Turborepo** and **pnpm workspaces** :
@@ -22,6 +29,23 @@ This project is managed as a monorepo using **Turborepo** and **pnpm workspaces*
 
 ---
 
+## Coding Conventions & Naming Rules
+
+### Folders & Files
+- **Folders**: Use `kebab-case` (e.g., `station-meteo/`, `weather-card/`), except for Expo Router / Next.js App Router dynamic segments (`[id]/`) or route groups (`(tabs)/`)
+- **UI Components (`@repo/ui` & app components)**: Use `PascalCase.tsx` for default/mobile components and `PascalCase.web.tsx` for web-specific overrides (e.g., `Header.tsx`, `Header.web.tsx`, `ScrollToTopButton.tsx`)
+- **App Router Files (`apps/nextjs/src/app` & `apps/expo/app`)**: Use lowercase framework conventions (`page.tsx`, `layout.tsx`, `_layout.tsx`, `index.tsx`, `globals.css`)
+- **Hooks**: Use `camelCase` prefixed with `use` (e.g., `useWeatherData.ts`)
+- **Utilities, Schemas & Services**: Use `kebab-case.ts` or `camelCase.ts` consistently within each package (e.g., `weather-schema.ts`, `formatDate.ts`)
+
+### Code & Variables
+- **Variables & Functions**: Use `camelCase` (e.g., `currentTemperature`, `fetchForecast()`)
+- **Constants & Environment Variables**: Use `UPPER_SNAKE_CASE` (e.g., `API_BASE_URL`, `MAX_RETRY_COUNT`)
+- **Types & Interfaces**: Use `PascalCase` without `I` prefix (e.g., `WeatherData`, `ScrollToTopButtonProps`)
+- **React Components**: Use `PascalCase` and type layout children with `Readonly<{ children: React.ReactNode }>` rather than framework-generated types
+
+---
+
 ## Branching Workflow
 
 - `main`: Production branch (protected, direct pushes restricted)
@@ -30,6 +54,8 @@ This project is managed as a monorepo using **Turborepo** and **pnpm workspaces*
   - `feature/feature-name`
   - `fix/bug-description`
   - `refactor/refactoring-name`
+  - `docs/documentation-update`
+  - `chore/maintenance-task`
 
 ---
 
@@ -65,13 +91,6 @@ This project is managed as a monorepo using **Turborepo** and **pnpm workspaces*
 pnpm lint
 pnpm check-types
 ```
-
----
-
-## Language & Localization
-
-- **Codebase & Git:** All code (variables, functions, types), technical comments, commit messages, and PR descriptions must be written in **English**.
-- **User-Facing Content:** The application is intended for French-speaking users. All UI copy, labels, validation messages, API error messages, and user-facing database values must be written in **French**.
 
 ---
 
