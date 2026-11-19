@@ -27,7 +27,7 @@ L'objectif de ce projet est de concevoir et d'exploiter un pipeline matériel et
 
 ## État du projet
 
-**Statut actuel :** `Initialisation du projet`
+**Statut actuel :** `En cours de développement`
 
 ---
 

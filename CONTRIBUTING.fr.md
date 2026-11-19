@@ -6,6 +6,13 @@ Ce document définit les règles de développement, la structure du monorepo, le
 
 ---
 
+## Langue & Localisation
+
+- **Base de code & Git :** Tout le code (variables, fonctions, types), les commentaires techniques, les messages de commit et les descriptions de PR doivent être écrits en **anglais**.
+- **Contenu visible par les utilisateurs :** L'application est destinée à des utilisateurs français. Tous les textes de l'interface, les libellés, les messages de validation, les messages d'erreur de l'API et les données de la base de données affichées dans l'UI doivent être écrits en **français**.
+
+---
+
 ## Architecture & Structure du Monorepo
 
 Le projet est géré sous forme de monorepo avec **Turborepo** et **pnpm workspaces** :
@@ -19,6 +26,22 @@ Le projet est géré sous forme de monorepo avec **Turborepo** et **pnpm workspa
     ├── validation/      # Schémas Zod partagés pour les routes API et la validation de formulaires
     └── ui/              # Composants UI partagés stylisés avec NativeWind
 ```
+---
+
+## Conventions de code et règles de nommage
+
+### Dossiers et fichiers
+- **Dossiers** : Utiliser le `kebab-case` (ex. `station-meteo/`, `weather-card/`), à l'exception des segments dynamiques (`[id]/`) ou groupes de routes (`(tabs)/`) d'Expo Router et Next.js App Router
+- **Composants UI (`@repo/ui` et composants d'application)** : Utiliser `PascalCase.tsx` pour les composants par défaut/mobile et `PascalCase.web.tsx` pour les surcharges spécifiques au web (ex. `Header.tsx`, `Header.web.tsx`, `ScrollToTopButton.tsx`)
+- **Fichiers de routage (`apps/nextjs/src/app` et `apps/expo/app`)** : Respecter les noms en minuscules imposés par les frameworks (`page.tsx`, `layout.tsx`, `_layout.tsx`, `index.tsx`, `globals.css`)
+- **Hooks** : Utiliser le `camelCase` préfixé par `use` (ex. `useWeatherData.ts`)
+- **Utilitaires, schémas et services** : Utiliser le `kebab-case.ts` ou le `camelCase.ts` de manière cohérente au sein de chaque package (ex. `weather-schema.ts`, `formatDate.ts`)
+
+### Code et variables
+- **Variables et fonctions** : Utiliser le `camelCase` (ex. `currentTemperature`, `fetchForecast()`)
+- **Constantes et variables d'environnement** : Utiliser le `UPPER_SNAKE_CASE` (ex. `API_BASE_URL`, `MAX_RETRY_COUNT`)
+- **Types et interfaces** : Utiliser le `PascalCase` sans préfixe `I` (ex. `WeatherData`, `ScrollToTopButtonProps`)
+- **Composants React** : Utiliser le `PascalCase` et typer la prop `children` des layouts avec `Readonly<{ children: React.ReactNode }>` plutôt qu'avec des types générés par le build
 
 ---
 
@@ -30,6 +53,8 @@ Le projet est géré sous forme de monorepo avec **Turborepo** et **pnpm workspa
   - `feature/nom-de-la-fonctionnalite`
   - `fix/description-du-bug`
   - `refactor/nom-du-refactoring`
+  - `docs/mise-a-jour-documentation`
+  - `chore/tache-de-maintenance`
 
 ---
 

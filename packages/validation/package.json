@@ -7,6 +7,9 @@
   "dependencies": {
     "zod": "^3.23.0"
   },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
   "devDependencies": {
     "typescript": "^5.0.0"
   }

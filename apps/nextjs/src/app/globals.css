@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "@repo/ui/styles/Header.css";
+@import "@repo/ui/styles/WelcomeBanner.css";
+@import "@repo/ui/styles/Homepage.css";
+@import "@repo/ui/styles/WeatherSummaryCard.css";
+@import "@repo/ui/styles/ForecastCard.css";
+@import "leaflet/dist/leaflet.css";
+@import "@repo/ui/styles/InteractiveWeatherMap.css";
+@source "../../../../packages/ui/src";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-weather: var(--font-nunito);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  margin: 0;
+  background: #d7e8e7;
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.font-weather {
+  font-family: var(--font-nunito), sans-serif;
+  font-weight: 700;
+}
+
