@@ -5,7 +5,7 @@ import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ScrollToTopButtonProps {
-  onPress: () => void;
+  onPress?: () => void;
   visible?: boolean;
 }
 
@@ -29,7 +29,7 @@ export default function ScrollToTopButton({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Remonter en haut"
-        onPress={onPress}
+        onPress={() => onPress?.()}
         className="h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-[#087cff]/85 shadow-md active:scale-90"
       >
         <ArrowUp color="#ffffff" size={22} strokeWidth={2.5} />

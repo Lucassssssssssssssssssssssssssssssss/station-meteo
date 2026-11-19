@@ -1,12 +1,12 @@
 @import "tailwindcss";
-@import "../../../packages/ui/src/styles/Header.css";
-@import "../../../packages/ui/src/styles/WelcomeBanner.css";
-@import "../../../packages/ui/src/styles/Homepage.css";
-@import "../../../packages/ui/src/styles/WeatherSummaryCard.css";
-@import "../../../packages/ui/src/styles/ForecastCard.css";
+@import "@repo/ui/styles/Header.css";
+@import "@repo/ui/styles/WelcomeBanner.css";
+@import "@repo/ui/styles/Homepage.css";
+@import "@repo/ui/styles/WeatherSummaryCard.css";
+@import "@repo/ui/styles/ForecastCard.css";
 @import "leaflet/dist/leaflet.css";
-@import "../../../packages/ui/src/styles/InteractiveWeatherMap.css";
-@source "../../../packages/ui/src";
+@import "@repo/ui/styles/InteractiveWeatherMap.css";
+@source "../../../../packages/ui/src";
 
 :root {
   --background: #ffffff;
