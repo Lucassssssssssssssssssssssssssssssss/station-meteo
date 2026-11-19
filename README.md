@@ -27,7 +27,7 @@ The objective of this project is to design and operate a complete software and h
 
 ## Project Status
 
-**Current Status:** `Project Initialization`
+**Current Status:** `In Development`
 
 ---
 
