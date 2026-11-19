@@ -8,15 +8,18 @@
     "@repo/ui": "workspace:*",
     "@repo/validation": "workspace:*",
     "expo": "~58.0.22",
+    "expo-constants": "~58.0.16",
     "expo-font": "~12.0.10",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.32",
     "expo-status-bar": "~58.0.4",
-    
     "nativewind": "^4.2.7",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-css-interop": "^0.2.7",
     "react-native-reanimated": "^4.7.1",
     "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
     "react-native-webview": "14.0.1"
   },
   "devDependencies": {
