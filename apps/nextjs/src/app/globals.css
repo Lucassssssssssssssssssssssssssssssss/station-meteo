@@ -6,6 +6,7 @@
 @import "@repo/ui/styles/ForecastCard.css";
 @import "leaflet/dist/leaflet.css";
 @import "@repo/ui/styles/InteractiveWeatherMap.css";
+@import "@repo/ui/styles/RegisterCard.css";
 @source "../../../../packages/ui/src";
 
 :root {
