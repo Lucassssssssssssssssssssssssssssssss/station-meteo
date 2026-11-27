@@ -6,6 +6,7 @@ import { CloudSunRain, Eye, EyeOff } from "lucide-react";
 export interface ForgotPasswordFormProps {
   onSubmit?: (data: { email: string; newPassword: string }) => void;
   registerHref?: string;
+  onRegisterPress?: () => void;
   className?: string;
 }
 
