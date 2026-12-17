@@ -15,6 +15,13 @@
       "when": 1794573764499,
       "tag": "0001_secret_silver_fox",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797515995486,
+      "tag": "0002_lean_gamma_corps",
+      "breakpoints": true
     }
   ]
 }
