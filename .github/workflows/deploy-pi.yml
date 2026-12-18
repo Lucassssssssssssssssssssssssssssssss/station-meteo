@@ -1,26 +1,31 @@
 name: Deploy to Raspberry Pi
 
-# On every push to main: production build (Next.js standalone, ARM64), then publish it to the
-# "pi-deploy" release. The Raspberry Pi checks that release every minute and deploys new
+# On every push to main or dev: production build (Next.js standalone, ARM64), then publish it to
+# the release of that branch. The Raspberry Pi checks both releases every minute and deploys new
 # versions on its own (database migrations, restart, automatic rollback if the site does not start).
+#   main -> release "pi-deploy"     -> port 8080
+#   dev  -> release "pi-deploy-dev" -> port 8081 (separate database)
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: deploy-pi
+  group: deploy-pi-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   build-and-publish:
+    # A manual run from any other branch must not overwrite a deployed version
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
     runs-on: ubuntu-24.04-arm
     env:
       NEXT_TELEMETRY_DISABLED: 1
+      RELEASE_TAG: ${{ github.ref == 'refs/heads/main' && 'pi-deploy' || 'pi-deploy-dev' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -77,15 +82,15 @@ jobs:
           cat "$RUNNER_TEMP/version.txt"
           du -h "$RUNNER_TEMP/station-meteo.tar.gz"
 
-      - name: Publish to the pi-deploy release
+      - name: Publish to the release of this branch
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          gh release view pi-deploy >/dev/null 2>&1 || gh release create pi-deploy \
+          gh release view "$RELEASE_TAG" >/dev/null 2>&1 || gh release create "$RELEASE_TAG" \
             --prerelease --target "$GITHUB_SHA" \
-            --title "Raspberry Pi deployment (automatic)" \
+            --title "Raspberry Pi deployment - $GITHUB_REF_NAME (automatic)" \
             --notes "Updated automatically by the \"Deploy to Raspberry Pi\" workflow. Do not delete."
           # Archive first, version.txt last: the Pi only sees the new version once the archive is in place
-          gh release upload pi-deploy "$RUNNER_TEMP/station-meteo.tar.gz" --clobber
-          gh release upload pi-deploy "$RUNNER_TEMP/version.txt" --clobber
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/station-meteo.tar.gz" --clobber
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/version.txt" --clobber
