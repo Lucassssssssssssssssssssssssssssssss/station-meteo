@@ -7,6 +7,7 @@
 @import "leaflet/dist/leaflet.css";
 @import "@repo/ui/styles/InteractiveWeatherMap.css";
 @import "@repo/ui/styles/LoginCard.css";
+@import "@repo/ui/styles/ForgotPasswordForm.css";
 @source "../../../../packages/ui/src";
 
 
@@ -40,4 +41,3 @@ body {
   font-family: var(--font-nunito), sans-serif;
   font-weight: 700;
 }
-
