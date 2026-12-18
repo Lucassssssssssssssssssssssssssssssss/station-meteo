@@ -99,6 +99,15 @@ export async function POST(request: Request) {
       });
     } catch (mailError) {
       console.error("[AUTH_REGISTER_VERIFICATION_MAIL_ERROR]:", mailError);
+      return NextResponse.json(
+        {
+          error:
+            "Votre compte a été créé, mais l'e-mail de vérification n'a pas pu être envoyé. Vérifiez la configuration e-mail puis demandez un nouveau code.",
+          requiresEmailVerification: true,
+          emailSent: false,
+        },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json(
@@ -106,6 +115,7 @@ export async function POST(request: Request) {
         message:
           "Compte créé avec succès. Un code de vérification a été envoyé à votre adresse email.",
         requiresEmailVerification: true,
+        emailSent: true,
         user: createdUser,
       },
       { status: 201 }

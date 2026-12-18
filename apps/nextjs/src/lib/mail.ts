@@ -1,11 +1,5 @@
 import { Resend } from "resend";
 
-/**
- * TODO: Replace with sender address on Resend
- * (e.g., "Station Météo <noreply@your-domain.com>").
- */
-export const MAIL_FROM = "Station Météo <noreply@votre-domaine.fr>";
-
 let resendClient: Resend | null = null;
 
 function getResendClient(): Resend {
@@ -116,8 +110,12 @@ export async function sendEmail({
   subject,
   html,
   text,
-  from = MAIL_FROM,
+  from = process.env.MAIL_FROM,
 }: SendEmailOptions): Promise<{ id: string }> {
+  if (!from) {
+    throw new Error("Missing MAIL_FROM environment variable.");
+  }
+
   const resend = getResendClient();
   const { data, error } = await resend.emails.send({
     from,
