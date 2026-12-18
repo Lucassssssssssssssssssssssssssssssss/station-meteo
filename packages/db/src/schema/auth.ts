@@ -19,6 +19,7 @@ export const users = pgTable("users", {
   lastName: varchar("last_name", { length: 50 }).notNull(),
   passwordHash: text("password_hash").notNull(),
   isActive: boolean("is_active").notNull().default(true),
+  emailVerifiedAt: timestamp("email_verified_at", { mode: "date" }),
   lastConnectionAt: timestamp("last_connection_at", { mode: "date" }),
   encryptedSessionToken: text("encrypted_session_token"),
   expiresAt: timestamp("expires_at", { mode: "date" }),
@@ -38,6 +39,21 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
   createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
   expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
   usedAt: timestamp("used_at", { mode: "date" }),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.userId, { onDelete: "cascade" }),
+});
+
+// EMAIL VERIFICATION CODES
+export const emailVerificationCodes = pgTable("email_verification_codes", {
+  verificationCodeId: bigserial("verification_code_id", {
+    mode: "number",
+  }).primaryKey(),
+  codeHash: text("code_hash").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+  usedAt: timestamp("used_at", { mode: "date" }),
+  attempts: integer("attempts").notNull().default(0),
   userId: integer("user_id")
     .notNull()
     .references(() => users.userId, { onDelete: "cascade" }),

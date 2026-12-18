@@ -50,6 +50,17 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!user.emailVerifiedAt) {
+      return NextResponse.json(
+        {
+          error:
+            "Veuillez vérifier votre adresse email avec le code reçu avant de vous connecter.",
+          code: "EMAIL_NOT_VERIFIED",
+        },
+        { status: 403 }
+      );
+    }
+
     // Fetch user roles
     const userRoleRecords = await db
       .select({ roleName: roles.name })
