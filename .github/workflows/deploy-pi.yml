@@ -1,0 +1,91 @@
+name: Deploy to Raspberry Pi
+
+# On every push to main: production build (Next.js standalone, ARM64), then publish it to the
+# "pi-deploy" release. The Raspberry Pi checks that release every minute and deploys new
+# versions on its own (database migrations, restart, automatic rollback if the site does not start).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-pi
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-24.04-arm
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Next.js
+        env:
+          # Placeholders: the real values are read at startup on the Pi
+          DATABASE_URL: postgres://build:build@127.0.0.1:1/build
+          JWT_SECRET: build-time-placeholder
+        run: pnpm --filter nextjs build
+
+      - name: Bundle database migration script
+        run: |
+          cat > packages/db/.pi-migrate.cjs <<'EOF'
+          const path = require("node:path");
+          const { drizzle } = require("drizzle-orm/node-postgres");
+          const { migrate } = require("drizzle-orm/node-postgres/migrator");
+          const { Pool } = require("pg");
+          (async () => {
+            const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+            try {
+              await migrate(drizzle(pool), { migrationsFolder: path.join(__dirname, "drizzle") });
+              console.log("Migrations applied");
+            } finally {
+              await pool.end();
+            }
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+          pnpm dlx esbuild@0.28.2 packages/db/.pi-migrate.cjs --bundle --platform=node --target=node24 \
+            --external:pg-native --log-level=warning --outfile="$RUNNER_TEMP/migrate.cjs"
+
+      - name: Build deployment package
+        run: |
+          S=apps/nextjs/.next/standalone
+          cp -r apps/nextjs/.next/static "$S/apps/nextjs/.next/static"
+          [ -d apps/nextjs/public ] && cp -r apps/nextjs/public "$S/apps/nextjs/public"
+          mkdir -p "$S/migrate"
+          cp -r packages/db/drizzle "$S/migrate/drizzle"
+          cp "$RUNNER_TEMP/migrate.cjs" "$S/migrate/migrate.cjs"
+          tar -czf "$RUNNER_TEMP/station-meteo.tar.gz" -C "$S" .
+          echo "$GITHUB_SHA $(sha256sum "$RUNNER_TEMP/station-meteo.tar.gz" | cut -d' ' -f1)" > "$RUNNER_TEMP/version.txt"
+          cat "$RUNNER_TEMP/version.txt"
+          du -h "$RUNNER_TEMP/station-meteo.tar.gz"
+
+      - name: Publish to the pi-deploy release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view pi-deploy >/dev/null 2>&1 || gh release create pi-deploy \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Raspberry Pi deployment (automatic)" \
+            --notes "Updated automatically by the \"Deploy to Raspberry Pi\" workflow. Do not delete."
+          # Archive first, version.txt last: the Pi only sees the new version once the archive is in place
+          gh release upload pi-deploy "$RUNNER_TEMP/station-meteo.tar.gz" --clobber
+          gh release upload pi-deploy "$RUNNER_TEMP/version.txt" --clobber
